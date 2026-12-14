@@ -15,8 +15,32 @@ import { StatsTab }      from "./components/StatsTab.jsx";
 import { StudentModal, AddStudentModal } from "./components/StudentModals.jsx";
 
 export default function App() {
-  // ── 인증
-  const { authed, isFirstRun, changePwOpen, setChangePwOpen, login, logout, changePw } = useAuth();
+  // ── 인증: 로그인하기 전에는 Supabase 데이터를 불러오지 않는다
+  const auth = useAuth();
+
+  if (auth.loading) {
+    return (
+      <>
+        <style>{globalStyle}</style>
+        <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "#888" }}>불러오는 중…</div>
+      </>
+    );
+  }
+
+  if (!auth.authed) {
+    return (
+      <>
+        <style>{globalStyle}</style>
+        <LockScreen onLogin={auth.login} />
+      </>
+    );
+  }
+
+  return <Dashboard auth={auth} />;
+}
+
+function Dashboard({ auth }) {
+  const { isFirstRun, changePwOpen, setChangePwOpen, logout, changePw } = auth;
 
   // ── 학생 데이터 (Supabase 영구저장)
   // ★ deleteSessionConfigChange, updateSessionConfigDate 추가 (횟수 변경 이력 삭제/적용일 수정)
@@ -45,19 +69,6 @@ export default function App() {
 
   const baseDate  = useMemo(() => { const d = new Date(TODAY); d.setDate(d.getDate() + weekOffset * 7); return d; }, [weekOffset]);
   const weekDates = useMemo(() => getWeekDates(baseDate), [baseDate]);
-
-  // 잠금 화면
-  if (!authed) {
-    return (
-      <>
-        <style>{globalStyle}</style>
-        <LockScreen onLogin={login} />
-        {changePwOpen && (
-          <ChangePwModal isFirst={isFirstRun} onClose={() => setChangePwOpen(false)} onChangePw={changePw} />
-        )}
-      </>
-    );
-  }
 
   function handleSelectStudent(s) {
     // 항상 최신 데이터로 열기

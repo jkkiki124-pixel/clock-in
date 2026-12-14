@@ -1,20 +1,27 @@
-// 인증 화면 컴포넌트 — 잠금 화면 + 비밀번호 설정/변경 모달
+// 인증 화면 컴포넌트 — 관리자 로그인(Supabase 이메일) + 비밀번호 변경 모달
 import { useState, useEffect, useRef } from "react";
 import { C, inputStyle } from "../constants.js";
 import { Dialog, FormField } from "./ui.jsx";
 
 // ─── 잠금 화면 ────────────────────────────────────────────
 export function LockScreen({ onLogin }) {
+  const [email, setEmail] = useState(() => { try { return localStorage.getItem("artschool_admin_email") || ""; } catch { return ""; } });
   const [pw, setPw]       = useState("");
+  const [busy, setBusy]   = useState(false);
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
   const inputRef          = useRef(null);
 
   useEffect(() => { inputRef.current?.focus(); }, []);
 
-  function handleSubmit() {
-    if (!onLogin(pw)) {
-      setError("비밀번호가 틀렸습니다.");
+  async function handleSubmit() {
+    if (busy) return;
+    if (!email.trim() || !pw) { setError("이메일과 비밀번호를 입력해 주세요."); return; }
+    setBusy(true);
+    const ok = await onLogin(email, pw);
+    setBusy(false);
+    if (!ok) {
+      setError("이메일이나 비밀번호가 틀렸습니다.");
       setShake(true);
       setPw("");
       setTimeout(() => setShake(false), 500);
@@ -50,10 +57,20 @@ export function LockScreen({ onLogin }) {
           width: "100%", maxWidth: 340,
           boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
         }}>
-          <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 18 }}>🔐 비밀번호 입력</div>
+          <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 18 }}>🔐 관리자 로그인</div>
+          <input
+            type="email"
+            value={email}
+            autoComplete="username"
+            onChange={(e) => { setEmail(e.target.value); setError(""); }}
+            onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
+            placeholder="이메일"
+            style={{ ...inputStyle, marginBottom: 8, fontSize: 16 }}
+          />
           <input
             ref={inputRef}
             type="password"
+            autoComplete="current-password"
             value={pw}
             onChange={(e) => { setPw(e.target.value); setError(""); }}
             onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
@@ -72,7 +89,7 @@ export function LockScreen({ onLogin }) {
               background: C.accent, color: "#fff", fontWeight: 700, fontSize: 15, marginTop: 4,
             }}
           >
-            입장하기
+            {busy ? "확인 중…" : "입장하기"}
           </button>
         </div>
       </div>
@@ -88,10 +105,10 @@ export function ChangePwModal({ isFirst, onClose, onChangePw }) {
   const [error,     setError]     = useState("");
   const [done,      setDone]      = useState(false);
 
-  function handleSubmit() {
-    if (newPw.length < 4) { setError("비밀번호는 4자리 이상이어야 합니다."); return; }
+  async function handleSubmit() {
+    if (newPw.length < 6) { setError("비밀번호는 6자리 이상이어야 합니다."); return; }
     if (newPw !== confirmPw) { setError("새 비밀번호가 일치하지 않습니다."); return; }
-    if (!onChangePw(isFirst ? "" : oldPw, newPw)) { setError("현재 비밀번호가 틀렸습니다."); return; }
+    if (!(await onChangePw(isFirst ? "" : oldPw, newPw))) { setError("현재 비밀번호가 틀렸습니다."); return; }
     setDone(true);
   }
 
@@ -141,7 +158,7 @@ export function ChangePwModal({ isFirst, onClose, onChangePw }) {
                   placeholder="현재 비밀번호" style={{ ...inputStyle, letterSpacing: 3 }} />
               </FormField>
             )}
-            <FormField label="새 비밀번호 (4자리 이상)">
+            <FormField label="새 비밀번호 (6자리 이상)">
               <input type="password" value={newPw}
                 onChange={(e) => { setNewPw(e.target.value); setError(""); }}
                 placeholder="새 비밀번호" style={{ ...inputStyle, letterSpacing: 3 }} />
