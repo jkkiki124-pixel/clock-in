@@ -7,7 +7,13 @@ const METHODS = ["카드", "상품권", "입금", "제로페이", "현금", "기
 
 function pad(n) { return String(n).padStart(2, "0"); }
 function monthKey(year, month) { return `${year}-${pad(month)}`; }
-function dayOf(dateStr) { return Number(dateStr.slice(8, 10)); }
+// 그 달(currentKey) 표에 들어있지만 실제 결제일이 다른 달인 경우, "11/18"처럼 월/일로 표시
+function formatDateCell(dateStr, currentKey) {
+  const day = Number(dateStr.slice(8, 10));
+  if (dateStr.slice(0, 7) === currentKey) return String(day);
+  const month = Number(dateStr.slice(5, 7));
+  return `${month}/${day}`;
+}
 
 export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEntry, onSelectStudent }) {
   const [cursor, setCursor] = useState({ year: TODAY.getFullYear(), month: TODAY.getMonth() + 1 });
@@ -130,7 +136,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
                   }}
                   style={{ borderBottom: `1px solid ${C.border}`, cursor: "pointer" }}
                 >
-                  <td style={{ padding: "8px 4px", textAlign: "center", fontSize: 13 }}>{dayOf(r.date)}</td>
+                  <td style={{ padding: "8px 4px", textAlign: "center", fontSize: 13 }}>{formatDateCell(r.date, key)}</td>
                   <td style={{ padding: "8px 4px", fontSize: 13 }}>{r.item}</td>
                   <td style={{ padding: "8px 4px", fontSize: 13, color: C.inkMuted }}>{r.student}</td>
                   <td style={{ padding: "8px 4px", fontSize: 13, color: C.green, textAlign: "right" }}>{r.type === "income" ? r.amount.toLocaleString() : ""}</td>
