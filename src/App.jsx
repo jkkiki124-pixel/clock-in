@@ -131,7 +131,10 @@ function Dashboard({ auth }) {
             />
           )}
           {tab === "stats" && (
-            <StatsTab students={students.filter((s) => s.status !== "withdrawn")} />
+            <StatsTab
+              students={students.filter((s) => s.status !== "withdrawn")}
+              onSelectStudent={handleSelectStudent}
+            />
           )}
         </main>
 

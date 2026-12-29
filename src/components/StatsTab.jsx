@@ -30,7 +30,7 @@ function getMonthlyCounts(student, year) {
   return counts;
 }
 
-export function StatsTab({ students }) {
+export function StatsTab({ students, onSelectStudent }) {
   const [year, setYear] = useState(TODAY.getFullYear());
   const [search, setSearch] = useState("");
   const [activeType, setActiveType] = useState("전체");
@@ -108,7 +108,7 @@ export function StatsTab({ students }) {
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {g.list.map((s) => (
-                <StudentBarChart key={s.id} student={s} year={year} />
+                <StudentBarChart key={s.id} student={s} year={year} onSelect={onSelectStudent} />
               ))}
             </div>
           </div>
@@ -118,14 +118,17 @@ export function StatsTab({ students }) {
   );
 }
 
-function StudentBarChart({ student, year }) {
+function StudentBarChart({ student, year, onSelect }) {
   const counts = getMonthlyCounts(student, year);
   const max = Math.max(1, ...counts);
   const BAR_MAX_HEIGHT = 60;
 
   return (
     <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, padding: "12px 14px" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
+      <div
+        onClick={() => onSelect && onSelect(student)}
+        style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10, cursor: onSelect ? "pointer" : "default", width: "fit-content" }}
+      >
         <span style={{ fontWeight: 700, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
       </div>
