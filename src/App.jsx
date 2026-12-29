@@ -5,6 +5,7 @@ import { useAuth }     from "./hooks/useAuth.js";
 import { useStudents } from "./hooks/useStudents.js";
 import { useStaff }    from "./hooks/useStaff.js";
 import { useCalendarNotes } from "./hooks/useCalendarNotes.js";
+import { useCashbook } from "./hooks/useCashbook.js";
 import { Header }      from "./components/Header.jsx";
 import { LockScreen, ChangePwModal } from "./components/AuthScreens.jsx";
 import { AttendanceTab } from "./components/AttendanceTab.jsx";
@@ -12,6 +13,7 @@ import { PaymentTab }    from "./components/PaymentTab.jsx";
 import { StudentsTab }   from "./components/StudentsTab.jsx";
 import { StaffTab }      from "./components/StaffTab.jsx";
 import { StatsTab }      from "./components/StatsTab.jsx";
+import { CashbookTab }   from "./components/CashbookTab.jsx";
 import { StudentModal, AddStudentModal } from "./components/StudentModals.jsx";
 
 export default function App() {
@@ -51,6 +53,9 @@ function Dashboard({ auth }) {
 
   // ── 달력 메모(공휴일/방학 등)
   const { notes, addNote, updateNote, deleteNote } = useCalendarNotes();
+
+  // ── 가계부(재료비 등 수기 입력)
+  const { entries: cashbookEntries, addEntry: addCashbookEntry, updateEntry: updateCashbookEntry, deleteEntry: deleteCashbookEntry } = useCashbook();
 
   // ── UI 상태
   const [tab,             setTab]             = useState("attendance");
@@ -133,6 +138,16 @@ function Dashboard({ auth }) {
           {tab === "stats" && (
             <StatsTab
               students={students.filter((s) => s.status !== "withdrawn")}
+              onSelectStudent={handleSelectStudent}
+            />
+          )}
+          {tab === "cashbook" && (
+            <CashbookTab
+              students={students}
+              entries={cashbookEntries}
+              addEntry={addCashbookEntry}
+              updateEntry={updateCashbookEntry}
+              deleteEntry={deleteCashbookEntry}
               onSelectStudent={handleSelectStudent}
             />
           )}
