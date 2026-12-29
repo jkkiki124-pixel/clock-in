@@ -62,8 +62,21 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           .cashbook-print-area, .cashbook-print-area * { visibility: visible; }
           .cashbook-print-area { position: absolute; left: 0; top: 0; width: 100%; }
           .cashbook-no-print { display: none !important; }
+          .cashbook-print-header { display: block !important; }
+          .cashbook-table, .cashbook-table th, .cashbook-table td {
+            border: 1px solid #000 !important;
+            color: #000 !important;
+            background: #fff !important;
+          }
+          .cashbook-table th { font-weight: 700 !important; }
         }
       `}</style>
+
+      {/* 교육청 제출용 서식 — 화면에는 숨기고 인쇄할 때만 표시 */}
+      <div className="cashbook-print-header" style={{ display: "none", marginBottom: 14 }}>
+        <div style={{ fontSize: 14 }}>{cursor.year} - {pad(cursor.month)}</div>
+        <div style={{ fontSize: 22, fontWeight: 700, textAlign: "center", marginTop: 4 }}>현금출납부</div>
+      </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.surface, borderRadius: 12, padding: "12px 16px", border: `1px solid ${C.border}` }}>
         <button className="cashbook-no-print" onClick={() => moveMonth(-1)} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, padding: "6px 14px", color: C.inkMuted, fontSize: 18 }}>‹</button>
@@ -92,15 +105,15 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
         </div>
       ) : (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <table className="cashbook-table" style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ background: C.bg, borderBottom: `2px solid ${C.border}` }}>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, width: 48 }}>일자</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted }}>품목</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted }}>수강생</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted }}>수입</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted }}>지출</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted }}>비고</th>
+                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, width: 48, textAlign: "center" }}>일 자</th>
+                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>품 목</th>
+                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>수강생</th>
+                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>수 입</th>
+                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>지 출</th>
+                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>비 고</th>
               </tr>
             </thead>
             <tbody>
