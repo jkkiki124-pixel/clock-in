@@ -25,6 +25,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
   const [filter, setFilter] = useState("all"); // "all" | "proof"
   const [selectedIds, setSelectedIds] = useState(null); // null(전체) | 선택한 학생 id 배열
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [formInfo, setFormInfo] = useState(null); // null | "new" | entry 객체(수정)
   const key = monthKey(cursor.year, cursor.month);
 
@@ -70,6 +71,44 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
 
   const totalIncome = rows.filter((r) => r.type === "income").reduce((sum, r) => sum + (r.amount || 0), 0);
   const totalExpense = rows.filter((r) => r.type === "expense").reduce((sum, r) => sum + (r.amount || 0), 0);
+
+  // 표를 한글·엑셀에 붙여넣을 수 있게 HTML 표 + 탭 구분 텍스트로 클립보드에 복사
+  async function copyTable() {
+    const esc = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const notes = [];
+    if (selectedIds !== null) notes.push(`(발췌본 — 선택한 학생 ${selectedIds.length}명, 전체 장부 아님)`);
+    if (filter === "proof") notes.push("(카드·제로페이·현금영수증 결제분)");
+    const head = ["일 자", "품 목", "수강생", "수 입", "지 출", "비 고"];
+    const body = rows.map((r) => [
+      formatDateCell(r.date, key), r.item, r.student,
+      r.type === "income" ? r.amount.toLocaleString() : "",
+      r.type === "expense" ? r.amount.toLocaleString() : "",
+      [r.method, r.note].filter(Boolean).join(" · "),
+    ]);
+    const foot = ["", "합계", "", totalIncome.toLocaleString(), totalExpense.toLocaleString(), `순이익 ${(totalIncome - totalExpense).toLocaleString()}`];
+    const cell = (tag, v) => `<${tag} style="border:1px solid #000;padding:4px 8px;text-align:center">${esc(v)}</${tag}>`;
+    const tr = (cells, tag = "td") => `<tr>${cells.map((c) => cell(tag, c)).join("")}</tr>`;
+    const html =
+      `<p>${cursor.year} - ${pad(cursor.month)}</p>` +
+      `<p style="text-align:center;font-size:18pt;font-weight:bold">현금출납부</p>` +
+      notes.map((n) => `<p style="text-align:center">${esc(n)}</p>`).join("") +
+      `<table style="border-collapse:collapse;border:1px solid #000">${tr(head, "th")}${body.map((b) => tr(b)).join("")}${tr(foot)}</table>`;
+    const text = [`${cursor.year} - ${pad(cursor.month)}`, "현금출납부", ...notes, head.join("\t"), ...body.map((b) => b.join("\t")), foot.join("\t")].join("\n");
+
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        }),
+      ]);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (e) {
+      console.error("표 복사 실패:", e);
+      alert("복사에 실패했습니다. 브라우저의 클립보드 권한을 확인해주세요.");
+    }
+  }
 
   return (
     <div className="cashbook-print-area">
@@ -119,6 +158,12 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}
         >
           🖨️ 인쇄
+        </button>
+        <button
+          onClick={copyTable}
+          style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}
+        >
+          {copied ? "✅ 복사됨" : "📋 표 복사"}
         </button>
         <button
           onClick={() => setPickerOpen(true)}
