@@ -1,6 +1,6 @@
 // 출석부 탭 — 주간 그리드 뷰 + 달력 뷰 (보강 체크 지원, 요일/성인반 분류 필터, 달력 상세는 2열 그리드)
 // ★ 요일 판정은 day_config_history 이력 기반(getDaysAt)으로 계산 — 과거 요일 변경/퇴원 이후에도 그 시점 기준 정확히 표시
-import { useState, useMemo, Fragment } from "react";
+import { useState, useMemo } from "react";
 import { C, TODAY, CLASS_FILTERS, timeLabel, fmtDate, fmtFullDate, getWeekDates, KR_HOLIDAYS_2026 } from "../constants.js";
 import { SummaryCard, EmptyState } from "./ui.jsx";
 
@@ -99,17 +99,14 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
   const weekLabel = `${weekDates[0].getMonth() + 1}/${weekDates[0].getDate()} ~ ${weekDates[6].getMonth() + 1}/${weekDates[6].getDate()}`;
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
   const [dayFilter, setDayFilter] = useState("전체");
-  const [sortMode, setSortMode] = useState("age"); // "age" 나이순 | "time" 시간순
   const filteredStudents = students
     .filter((s) => matchesDayFilter(s, dayFilter))
     .filter((s) => weekDates.some((d) => isActiveOnDate(s, fmtFullDate(d))));
-  // 시간순: 수업 시간이 있는 학생을 빠른 순으로 먼저, 시간이 없는 학생은 뒤로 (같으면 기존 나이순 유지)
+  // 수업 시간이 빠른 학생이 위로, 시간이 없는 학생은 뒤로 (같은 시간끼리는 기존 나이순 유지)
   // 기준 요일: 토요일 버튼을 눌렀거나 오늘이 토요일이면 토요일 시간, 아니면 평일 시간
   const useSat = dayFilter === "토요일" || (dayFilter === "전체" && TODAY.getDay() === 6);
   const timeOf = (s) => (useSat ? s.classTimeSat : s.classTime);
-  if (sortMode === "time") {
-    filteredStudents.sort((a, b) => (timeOf(a) ?? 99) - (timeOf(b) ?? 99));
-  }
+  filteredStudents.sort((a, b) => (timeOf(a) ?? 99) - (timeOf(b) ?? 99));
 
   return (
     <div>
@@ -145,24 +142,8 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
         </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "12px 0 12px 4px", fontSize: 13, color: C.inkMuted }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "12px 0 12px 4px", fontSize: 13, color: C.inkMuted }}>
         <span>💡 수업 요일이 아닌 칸을 클릭하면 <b style={{ color: C.yellow }}>보강</b>으로 표시됩니다</span>
-        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-          {[{ id: "age", label: "나이순" }, { id: "time", label: "시간순" }].map((o) => (
-            <button
-              key={o.id}
-              onClick={() => setSortMode(o.id)}
-              style={{
-                padding: "5px 12px", borderRadius: 14, fontSize: 12, fontWeight: 600,
-                border: "1px solid " + (sortMode === o.id ? C.accent : C.border),
-                background: sortMode === o.id ? C.accent : C.surface,
-                color: sortMode === o.id ? "#fff" : C.inkMuted,
-              }}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
       </div>
 
       {filteredStudents.length === 0 ? (
@@ -171,7 +152,8 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
         </div>
       ) : (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: `2px solid ${C.border}`, background: C.bg }}>
+          <div style={{ display: "grid", gridTemplateColumns: "44px 120px repeat(7, 1fr)", borderBottom: `2px solid ${C.border}`, background: C.bg }}>
+            <div style={{ padding: "10px 2px", fontSize: 13, color: C.inkMuted, fontWeight: 600, textAlign: "center" }}>시간</div>
             <div style={{ padding: "10px 8px", fontSize: 13, color: C.inkMuted, fontWeight: 600, textAlign: "center" }}>학생</div>
             {weekDates.map((d, i) => {
               const isToday = fmtFullDate(d) === todayStr;
@@ -187,40 +169,33 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
             })}
           </div>
 
-          {filteredStudents.map((student, idx) => {
-            const t = timeOf(student) ?? null;
-            // 시간순일 때 시간이 바뀌는 지점마다 구분 줄을 넣어 같은 시간끼리 묶어서 보여준다
-            const showHeader = sortMode === "time" && (idx === 0 || (timeOf(filteredStudents[idx - 1]) ?? null) !== t);
-            return (
-              <Fragment key={student.id}>
-                {showHeader && (
-                  <div style={{ padding: "6px 12px", fontSize: 13, fontWeight: 800, color: C.accent, background: C.accentLight, borderTop: idx === 0 ? "none" : `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}` }}>
-                    {t ? timeLabel(t) : "시간 미정"}
-                  </div>
-                )}
-                <WeekRow
-                  student={student}
-                  weekDates={weekDates}
-                  todayStr={todayStr}
-                  onToggle={toggleAttendance}
-                  onSelect={onSelectStudent}
-                  isLast={idx === filteredStudents.length - 1}
-                  getDaysAt={getDaysAt}
-                />
-              </Fragment>
-            );
-          })}
+          {filteredStudents.map((student, idx) => (
+            <WeekRow
+              key={student.id}
+              student={student}
+              weekDates={weekDates}
+              todayStr={todayStr}
+              onToggle={toggleAttendance}
+              onSelect={onSelectStudent}
+              isLast={idx === filteredStudents.length - 1}
+              getDaysAt={getDaysAt}
+              classTime={timeOf(student)}
+            />
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt }) {
+function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt, classTime }) {
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
+    <div style={{ display: "grid", gridTemplateColumns: "44px 120px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: C.accent, borderRight: `1px solid ${C.border}` }}>
+        {classTime ? timeLabel(classTime) : ""}
+      </div>
       <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
