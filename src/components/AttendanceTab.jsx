@@ -1,7 +1,7 @@
 // 출석부 탭 — 주간 그리드 뷰 + 달력 뷰 (보강 체크 지원, 요일/성인반 분류 필터, 달력 상세는 2열 그리드)
 // ★ 요일 판정은 day_config_history 이력 기반(getDaysAt)으로 계산 — 과거 요일 변경/퇴원 이후에도 그 시점 기준 정확히 표시
 import { useState, useMemo } from "react";
-import { C, TODAY, fmtDate, fmtFullDate, getWeekDates, KR_HOLIDAYS_2026 } from "../constants.js";
+import { C, TODAY, CLASS_FILTERS, fmtDate, fmtFullDate, getWeekDates, KR_HOLIDAYS_2026 } from "../constants.js";
 import { SummaryCard, EmptyState } from "./ui.jsx";
 
 // 학년 문자열을 정렬 가능한 숫자로 변환 (나이순 → 초등 → 중고등 → 기타)
@@ -18,16 +18,12 @@ function gradeSortKey(grade) {
 }
 
 // 주간 출석부 요일 분류 탭
-const DAY_FILTERS = ["전체", "월~목요일", "토요일", "일요일", "유치부1", "유치부2", "성인반"];
-const DAY_FILTER_MAP = { "월~목요일": ["월", "화", "수", "목"], "토요일": ["토"], "일요일": ["일"] };
+const DAY_FILTERS = CLASS_FILTERS;
 
 function matchesDayFilter(student, filterId) {
   if (filterId === "전체") return true;
-  if (filterId === "성인반") return student.classType === "성인반";
-  if (filterId === "유치부1") return student.classType === "유치부1";
-  if (filterId === "유치부2") return student.classType === "유치부2";
-  if (student.classType === "성인반") return false;
-  return student.days.some((d) => DAY_FILTER_MAP[filterId].includes(d));
+  if (filterId === "토요일") return student.classType !== "성인반" && student.days.includes("토");
+  return (student.classType || "초등부") === filterId;
 }
 
 // 재원 시작일(activeFrom)/퇴원일(withdrawnAt) 기준으로 특정 날짜에 출석부 표시 대상인지 판정

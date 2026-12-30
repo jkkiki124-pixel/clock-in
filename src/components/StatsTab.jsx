@@ -1,6 +1,6 @@
 // 출석통계 탭 — 학생별 1~12월 출석 횟수 막대그래프 (보강 포함 카운트)
 import { useState } from "react";
-import { C, TODAY } from "../constants.js";
+import { C, TODAY, CLASS_FILTERS } from "../constants.js";
 import { EmptyState } from "./ui.jsx";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -36,11 +36,14 @@ export function StatsTab({ students, onSelectStudent }) {
   const [activeType, setActiveType] = useState("전체");
 
   const filtered = students.filter((s) => s.name.includes(search) || s.grade.includes(search));
-  const visibleTypes = activeType === "전체" ? CLASS_TYPES : [activeType];
+  const visibleTypes = activeType === "전체" || activeType === "토요일" ? CLASS_TYPES : [activeType];
   const groups = visibleTypes
     .map((ct) => ({
       ct,
-      list: filtered.filter((s) => (s.classType || "초등부") === ct).sort((a, b) => gradeSortKey(a.grade) - gradeSortKey(b.grade)),
+      list: filtered
+        .filter((s) => (s.classType || "초등부") === ct)
+        .filter((s) => activeType !== "토요일" || (ct !== "성인반" && s.days.includes("토")))
+        .sort((a, b) => gradeSortKey(a.grade) - gradeSortKey(b.grade)),
     }))
     .filter((g) => g.list.length > 0);
 
@@ -75,7 +78,7 @@ export function StatsTab({ students, onSelectStudent }) {
       </div>
 
       <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2, marginBottom: 12, minWidth: 0 }}>
-        {["전체", ...CLASS_TYPES].map((ct) => {
+        {CLASS_FILTERS.map((ct) => {
           const active = activeType === ct;
           return (
             <button

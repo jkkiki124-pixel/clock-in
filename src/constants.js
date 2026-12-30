@@ -28,6 +28,9 @@ export function fmtMonth(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// 출석부·출석통계 상단 분류 버튼 (두 탭 공통 순서)
+export const CLASS_FILTERS = ["전체", "초등부", "중고등부", "유치부1", "유치부2", "토요일", "성인반"];
+
 export const C = {
   bg:           "#F7F4EF",
   surface:      "#FFFFFF",
