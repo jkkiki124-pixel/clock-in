@@ -5,7 +5,7 @@ import { Dialog, EmptyState } from "./ui.jsx";
 import { HouseholdView } from "./HouseholdView.jsx";
 
 // 지출 입력 시 바로 고를 수 있는 품목 (그 외 품목은 직접 입력)
-const EXPENSE_ITEMS = ["월세", "전기세", "수도세", "국민연금", "의료보험", "현서학원비", "현도학원비"];
+const EXPENSE_ITEMS = ["월세", "전기세", "수도세", "국민연금", "의료보험"];
 const METHODS = ["카드", "상품권", "입금", "제로페이", "현금", "기타"];
 
 // 카드·제로페이 결제이거나 비고에 현금영수증이 적힌 건 (입금 등 나머지는 제외)
