@@ -52,7 +52,7 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
       const unpaid = MONTHS.find((m) => !student.payments.some((p) => p.month === monthKey(m) && p.paid));
       month = unpaid || 1;
     }
-    await navigator.clipboard.writeText(fillTemplate(loadTemplate(), student.name, month, student.fee));
+    await navigator.clipboard.writeText(fillTemplate(loadTemplate(student.type === "횟수제"), student.name, month, student.fee));
     setCopiedId(student.id);
     setTimeout(() => setCopiedId(null), 1500);
   }

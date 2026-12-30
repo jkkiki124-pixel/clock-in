@@ -7,8 +7,14 @@ const STORAGE_KEY = "feeNoticeTemplate";
 const DEFAULT_TEMPLATE =
   "안녕하세요, 학부모님.\n{이름} 학생의 {월}월 수강료 {금액}원 안내드립니다.\n확인 부탁드립니다. 감사합니다.";
 
-export function loadTemplate() {
-  try { return localStorage.getItem(STORAGE_KEY) || DEFAULT_TEMPLATE; } catch { return DEFAULT_TEMPLATE; }
+const COUNT_STORAGE_KEY = "feeNoticeTemplateCount";
+const DEFAULT_COUNT_TEMPLATE =
+  "안녕하세요, 학부모님.\n{이름} 학생의 1회차가 시작되었습니다.\n확인 부탁드립니다. 감사합니다.";
+
+export function loadTemplate(isCount = false) {
+  const key = isCount ? COUNT_STORAGE_KEY : STORAGE_KEY;
+  const fallback = isCount ? DEFAULT_COUNT_TEMPLATE : DEFAULT_TEMPLATE;
+  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
 }
 
 export function fillTemplate(tpl, name, month, amount) {
@@ -25,11 +31,12 @@ export function FeeNoticeDialog({ students, monthKey, onClose }) {
     .filter((s) => s.status !== "withdrawn")
     .map((s) => {
       const p = (s.payments || []).find((x) => x.month === monthKey);
-      return { id: s.id, name: s.name, paid: !!(p && p.paid), amount: p?.amount ?? s.fee };
+      return { id: s.id, name: s.name, isCount: s.type === "횟수제", paid: !!(p && p.paid), amount: p?.amount ?? s.fee };
     })
     .sort((a, b) => a.paid - b.paid || a.name.localeCompare(b.name, "ko"));
 
-  const [template, setTemplate] = useState(loadTemplate);
+  const [template, setTemplate] = useState(() => loadTemplate(false));
+  const [countTemplate, setCountTemplate] = useState(() => loadTemplate(true));
   const [checked, setChecked] = useState(list.filter((x) => !x.paid).map((x) => x.id));
   const [copiedId, setCopiedId] = useState(null);
 
@@ -38,12 +45,17 @@ export function FeeNoticeDialog({ students, monthKey, onClose }) {
     try { localStorage.setItem(STORAGE_KEY, v); } catch { /* 저장 실패는 무시 */ }
   }
 
+  function changeCountTemplate(v) {
+    setCountTemplate(v);
+    try { localStorage.setItem(COUNT_STORAGE_KEY, v); } catch { /* 저장 실패는 무시 */ }
+  }
+
   function toggle(id) {
     setChecked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   }
 
   async function copy(item) {
-    await navigator.clipboard.writeText(fillTemplate(template, item.name, month, item.amount));
+    await navigator.clipboard.writeText(fillTemplate(item.isCount ? countTemplate : template, item.name, month, item.amount));
     setCopiedId(item.id);
     setTimeout(() => setCopiedId(null), 1500);
   }
@@ -62,6 +74,13 @@ export function FeeNoticeDialog({ students, monthKey, onClose }) {
         rows={5}
         style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, marginBottom: 10, fontFamily: "inherit" }}
       />
+      <div style={{ fontSize: 12, color: C.inkMuted, marginBottom: 6 }}>횟수제 학생 문구</div>
+      <textarea
+        value={countTemplate}
+        onChange={(e) => changeCountTemplate(e.target.value)}
+        rows={4}
+        style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, marginBottom: 10, fontFamily: "inherit" }}
+      />
       <div style={{ fontSize: 12, color: C.inkMuted, marginBottom: 6 }}>안내할 학생 (미납 학생이 먼저 체크됩니다)</div>
       <div style={{ maxHeight: 130, overflowY: "auto", border: `1px solid ${C.border}`, borderRadius: 8, marginBottom: 10 }}>
         {list.map((c) => (
@@ -75,7 +94,7 @@ export function FeeNoticeDialog({ students, monthKey, onClose }) {
       <div style={{ maxHeight: 200, overflowY: "auto" }}>
         {shown.map((c) => (
           <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: `1px solid ${C.border}`, fontSize: 13 }}>
-            <span style={{ flex: 1 }}>{c.name} · {(c.amount || 0).toLocaleString()}원</span>
+            <span style={{ flex: 1 }}>{c.name}{c.isCount ? " · 횟수제" : ` · ${(c.amount || 0).toLocaleString()}원`}</span>
             <button onClick={() => copy(c)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", background: copiedId === c.id ? C.inkMuted : C.accent, color: "#fff", fontWeight: 600, fontSize: 13 }}>
               {copiedId === c.id ? "✅ 복사됨" : "복사"}
             </button>
