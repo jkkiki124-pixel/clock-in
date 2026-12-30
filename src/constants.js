@@ -31,6 +31,10 @@ export function fmtMonth(d) {
 // 출석부·출석통계 상단 분류 버튼 (두 탭 공통 순서)
 export const CLASS_FILTERS = ["전체", "초등부", "중고등부", "유치부1", "유치부2", "토요일", "성인반"];
 
+// 수업 시간(오후 시) 선택지와 적용 반 — 초등부·중고등부만 사용
+export const CLASS_TIMES = [3, 4, 5, 6, 7];
+export const CLASS_TIME_TYPES = ["초등부", "중고등부"];
+
 export const C = {
   bg:           "#F7F4EF",
   surface:      "#FFFFFF",

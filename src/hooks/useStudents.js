@@ -48,6 +48,7 @@ function fromDbStudent(row) {
     days: row.days || [],
     memo: row.memo,
     classType: row.class_type,
+    classTime: row.class_time ?? null,
     status: row.status || "active",
     activeFrom: row.active_from || null,
     withdrawnAt: row.withdrawn_at || null,
@@ -68,6 +69,7 @@ function toDbStudent(data) {
     days: data.days,
     memo: data.memo,
     class_type: data.classType,
+    class_time: ["초등부", "중고등부"].includes(data.classType) ? (data.classTime ?? null) : null,
     status: data.status || "active",
   };
 }

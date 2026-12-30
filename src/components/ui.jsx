@@ -1,6 +1,6 @@
 // 공통 UI 컴포넌트 모음
 import { useState } from "react";
-import { C, inputStyle } from "../constants.js";
+import { C, inputStyle, CLASS_TIMES, CLASS_TIME_TYPES } from "../constants.js";
 
 export function Badge({ text, color, bg }) {
   return (
@@ -207,6 +207,31 @@ export function StudentForm({ form, setForm, onSubmit, submitLabel }) {
       {form.type === "횟수제" && (
         <FormField label="총 횟수">
           <input type="number" value={form.totalSessions || 10} onChange={(e) => setForm({ ...form, totalSessions: Number(e.target.value) })} style={inputStyle} />
+        </FormField>
+      )}
+      {CLASS_TIME_TYPES.includes(form.classType) && (
+        <FormField label="수업 시간 (오후)">
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {CLASS_TIMES.map((t) => {
+              const active = form.classTime === t;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setForm({ ...form, classTime: active ? null : t })}
+                  style={{
+                    padding: "8px 14px", borderRadius: 8,
+                    border: "1px solid " + (active ? C.accent : C.border),
+                    background: active ? C.accent : "transparent",
+                    color: active ? "#fff" : C.inkMuted,
+                    fontWeight: 600, fontSize: 14,
+                  }}
+                >
+                  {t}시
+                </button>
+              );
+            })}
+          </div>
         </FormField>
       )}
       <FormField label="수업 요일">

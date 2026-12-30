@@ -99,9 +99,14 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
   const weekLabel = `${weekDates[0].getMonth() + 1}/${weekDates[0].getDate()} ~ ${weekDates[6].getMonth() + 1}/${weekDates[6].getDate()}`;
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
   const [dayFilter, setDayFilter] = useState("전체");
+  const [sortMode, setSortMode] = useState("age"); // "age" 나이순 | "time" 시간순
   const filteredStudents = students
     .filter((s) => matchesDayFilter(s, dayFilter))
     .filter((s) => weekDates.some((d) => isActiveOnDate(s, fmtFullDate(d))));
+  // 시간순: 수업 시간이 있는 학생을 빠른 순으로 먼저, 시간이 없는 학생은 뒤로 (같으면 기존 나이순 유지)
+  if (sortMode === "time") {
+    filteredStudents.sort((a, b) => (a.classTime ?? 99) - (b.classTime ?? 99));
+  }
 
   return (
     <div>
@@ -137,8 +142,24 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
         </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "12px 0 12px 4px", fontSize: 13, color: C.inkMuted }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: "12px 0 12px 4px", fontSize: 13, color: C.inkMuted }}>
         <span>💡 수업 요일이 아닌 칸을 클릭하면 <b style={{ color: C.yellow }}>보강</b>으로 표시됩니다</span>
+        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+          {[{ id: "age", label: "나이순" }, { id: "time", label: "시간순" }].map((o) => (
+            <button
+              key={o.id}
+              onClick={() => setSortMode(o.id)}
+              style={{
+                padding: "5px 12px", borderRadius: 14, fontSize: 12, fontWeight: 600,
+                border: "1px solid " + (sortMode === o.id ? C.accent : C.border),
+                background: sortMode === o.id ? C.accent : C.surface,
+                color: sortMode === o.id ? "#fff" : C.inkMuted,
+              }}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {filteredStudents.length === 0 ? (
@@ -189,6 +210,7 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
       <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
+        {student.classTime && <span style={{ fontSize: 11, fontWeight: 700, color: C.accent }}>{student.classTime}시</span>}
         {(student.type === "횟수제" || student.type === "월정액") && (
           <div style={{ flexBasis: "100%", textAlign: "center" }}>
             {student.type === "횟수제" && (
