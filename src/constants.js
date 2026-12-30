@@ -33,6 +33,10 @@ export const CLASS_FILTERS = ["전체", "초등부", "중고등부", "유치부1
 
 // 수업 시간(오후 시) 선택지와 적용 반 — 초등부·중고등부만 사용
 export const CLASS_TIMES = [3, 4, 5, 6, 7];
+// 토요일 수업 시간은 24시간제로 저장한다 (10 = 오전 10시, 14 = 오후 2시) — 시간순 정렬이 맞도록
+export const CLASS_TIMES_SAT = [10, 14];
+// 저장된 시간 숫자를 화면용 "N시"로 변환 (14 → 2시)
+export function timeLabel(t) { return `${t > 12 ? t - 12 : t}시`; }
 export const CLASS_TIME_TYPES = ["초등부", "중고등부"];
 
 export const C = {

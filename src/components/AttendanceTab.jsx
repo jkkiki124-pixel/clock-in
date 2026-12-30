@@ -1,7 +1,7 @@
 // 출석부 탭 — 주간 그리드 뷰 + 달력 뷰 (보강 체크 지원, 요일/성인반 분류 필터, 달력 상세는 2열 그리드)
 // ★ 요일 판정은 day_config_history 이력 기반(getDaysAt)으로 계산 — 과거 요일 변경/퇴원 이후에도 그 시점 기준 정확히 표시
 import { useState, useMemo, Fragment } from "react";
-import { C, TODAY, CLASS_FILTERS, fmtDate, fmtFullDate, getWeekDates, KR_HOLIDAYS_2026 } from "../constants.js";
+import { C, TODAY, CLASS_FILTERS, timeLabel, fmtDate, fmtFullDate, getWeekDates, KR_HOLIDAYS_2026 } from "../constants.js";
 import { SummaryCard, EmptyState } from "./ui.jsx";
 
 // 학년 문자열을 정렬 가능한 숫자로 변환 (나이순 → 초등 → 중고등 → 기타)
@@ -195,7 +195,7 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
               <Fragment key={student.id}>
                 {showHeader && (
                   <div style={{ padding: "6px 12px", fontSize: 13, fontWeight: 800, color: C.accent, background: C.accentLight, borderTop: idx === 0 ? "none" : `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}` }}>
-                    {t ? `${t}시` : "시간 미정"}
+                    {t ? timeLabel(t) : "시간 미정"}
                   </div>
                 )}
                 <WeekRow
