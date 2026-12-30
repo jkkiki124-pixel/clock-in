@@ -9,7 +9,7 @@ const DEFAULT_TEMPLATE =
 
 const COUNT_STORAGE_KEY = "feeNoticeTemplateCount";
 const DEFAULT_COUNT_TEMPLATE =
-  "안녕하세요, 학부모님.\n{이름} 학생의 1회차가 시작되었습니다.\n확인 부탁드립니다. 감사합니다.";
+  "안녕하세요, 학부모님.\n{이름} 학생의 1회차가 시작되었습니다.\n수강료는 {금액}원입니다.\n확인 부탁드립니다. 감사합니다.";
 
 export function loadTemplate(isCount = false) {
   const key = isCount ? COUNT_STORAGE_KEY : STORAGE_KEY;
