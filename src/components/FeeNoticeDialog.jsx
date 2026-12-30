@@ -7,11 +7,11 @@ const STORAGE_KEY = "feeNoticeTemplate";
 const DEFAULT_TEMPLATE =
   "안녕하세요, 학부모님.\n{이름} 학생의 {월}월 수강료 {금액}원 안내드립니다.\n확인 부탁드립니다. 감사합니다.";
 
-function loadTemplate() {
+export function loadTemplate() {
   try { return localStorage.getItem(STORAGE_KEY) || DEFAULT_TEMPLATE; } catch { return DEFAULT_TEMPLATE; }
 }
 
-function fillTemplate(tpl, name, month, amount) {
+export function fillTemplate(tpl, name, month, amount) {
   return tpl
     .replaceAll("{이름}", name)
     .replaceAll("{월}", String(month))

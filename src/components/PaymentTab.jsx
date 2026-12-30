@@ -2,6 +2,7 @@
 import { useState, useRef, useLayoutEffect, Fragment } from "react";
 import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
+import { loadTemplate, fillTemplate } from "./FeeNoticeDialog.jsx";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const METHODS = ["카드", "상품권", "입금", "제로페이", "기타"];
@@ -25,6 +26,7 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
   const [year, setYear] = useState(TODAY.getFullYear());
   const [modalInfo, setModalInfo] = useState(null); // { studentId, month }
   const [search, setSearch] = useState("");
+  const [copiedId, setCopiedId] = useState(null);
   const [activeType, setActiveType] = useState("전체");
   const barRef = useRef(null);
   const [theadTop, setTheadTop] = useState(280);
@@ -41,6 +43,18 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
 
   function monthKey(m) {
     return `${year}-${String(m).padStart(2, "0")}`;
+  }
+
+  // 학생의 수강료 안내 문구를 복사 — 올해면 이번 달, 다른 해면 그 해의 첫 미납 달 기준
+  async function copyNotice(student) {
+    let month = TODAY.getMonth() + 1;
+    if (year !== TODAY.getFullYear()) {
+      const unpaid = MONTHS.find((m) => !student.payments.some((p) => p.month === monthKey(m) && p.paid));
+      month = unpaid || 1;
+    }
+    await navigator.clipboard.writeText(fillTemplate(loadTemplate(), student.name, month, student.fee));
+    setCopiedId(student.id);
+    setTimeout(() => setCopiedId(null), 1500);
   }
 
   const filtered = students
@@ -149,6 +163,12 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
                         <div style={{ fontSize: 10, color: C.inkMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", textAlign: "center" }}>
                           {student.grade}{student.status === "withdrawn" && " · 퇴원"}
                         </div>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); copyNotice(student); }}
+                          style={{ marginTop: 4, padding: "2px 8px", borderRadius: 6, border: `1px solid ${C.border}`, background: copiedId === student.id ? C.accent : C.surface, color: copiedId === student.id ? "#fff" : C.inkMuted, fontSize: 11, fontWeight: 600 }}
+                        >
+                          {copiedId === student.id ? "✅복사됨" : "💬안내"}
+                        </button>
                       </td>
                       {MONTHS.map((m) => {
                         const key = monthKey(m);
