@@ -20,7 +20,8 @@ export function Header({ tab, setTab, onAddStudent, onLogout, onChangePw }) {
     { id: "payment",    label: "수강료",  icon: "💰" },
     { id: "cashbook",   label: "현금출납부",  icon: "🧾" },
     { id: "students",   label: "학생목록", icon: "👥" },
-    { id: "staff",      label: "출근부",  icon: "👩‍🏫" },
+    // 출근부 탭은 숨김 — 다시 쓰려면 아래 줄의 주석을 해제
+    // { id: "staff",      label: "출근부",  icon: "👩‍🏫" },
   ];
 
   return (
