@@ -190,11 +190,11 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
 
   return (
     <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
-      <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
+      <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
         {(student.type === "횟수제" || student.type === "월정액") && (
-          <div style={{ flexBasis: "100%" }}>
+          <div style={{ flexBasis: "100%", textAlign: "center" }}>
             {student.type === "횟수제" && (
               <div style={{ fontSize: 12, fontWeight: 700, color: C.green, background: C.greenLight, borderRadius: 4, padding: "1px 4px", display: "inline-block" }}>
                 {student.totalSessions}회
