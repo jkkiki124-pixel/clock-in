@@ -23,6 +23,8 @@ function formatDateCell(dateStr, currentKey) {
 export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEntry, onSelectStudent }) {
   const [cursor, setCursor] = useState({ year: TODAY.getFullYear(), month: TODAY.getMonth() + 1 });
   const [filter, setFilter] = useState("all"); // "all" | "proof"
+  const [selectedIds, setSelectedIds] = useState(null); // null(전체) | 선택한 학생 id 배열
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [formInfo, setFormInfo] = useState(null); // null | "new" | entry 객체(수정)
   const key = monthKey(cursor.year, cursor.month);
 
@@ -63,6 +65,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
 
   const rows = [...paymentRows, ...manualRows]
     .filter((r) => filter === "all" || isProofPayment(r))
+    .filter((r) => selectedIds === null || (r.source === "payment" && selectedIds.includes(r.studentId)))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const totalIncome = rows.filter((r) => r.type === "income").reduce((sum, r) => sum + (r.amount || 0), 0);
@@ -90,6 +93,9 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
       <div className="cashbook-print-header" style={{ display: "none", marginBottom: 14 }}>
         <div style={{ fontSize: 14 }}>{cursor.year} - {pad(cursor.month)}</div>
         <div style={{ fontSize: 22, fontWeight: 700, textAlign: "center", marginTop: 4 }}>현금출납부</div>
+        {selectedIds !== null && (
+          <div style={{ fontSize: 12, textAlign: "center", marginTop: 2 }}>(발췌본 — 선택한 학생 {selectedIds.length}명, 전체 장부 아님)</div>
+        )}
         {filter === "proof" && (
           <div style={{ fontSize: 12, textAlign: "center", marginTop: 2 }}>(카드·제로페이·현금영수증 결제분)</div>
         )}
@@ -113,6 +119,12 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}
         >
           🖨️ 인쇄
+        </button>
+        <button
+          onClick={() => setPickerOpen(true)}
+          style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${selectedIds === null ? C.border : C.accent}`, background: selectedIds === null ? C.surface : C.accent, color: selectedIds === null ? C.inkMuted : "#fff", fontWeight: 600, fontSize: 14 }}
+        >
+          👥 {selectedIds === null ? "학생 선택" : `선택 ${selectedIds.length}명`}
         </button>
       </div>
 
@@ -184,6 +196,15 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
             </tfoot>
           </table>
         </div>
+      )}
+
+      {pickerOpen && (
+        <StudentPickerDialog
+          candidates={paymentRows.map((r) => ({ id: r.studentId, name: r.student }))}
+          selectedIds={selectedIds}
+          onClose={() => setPickerOpen(false)}
+          onApply={(ids) => { setSelectedIds(ids); setPickerOpen(false); }}
+        />
       )}
 
       {formInfo && (
@@ -296,6 +317,40 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
         <button onClick={handleSave} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>
           저장
         </button>
+      </div>
+    </Dialog>
+  );
+}
+
+// 출력할 학생을 고르는 창 — 이번 달에 수강료 기록이 있는 학생 목록에서 선택
+function StudentPickerDialog({ candidates, selectedIds, onClose, onApply }) {
+  const unique = candidates.filter((c, i) => candidates.findIndex((x) => x.id === c.id) === i);
+  const [checked, setChecked] = useState(selectedIds === null ? unique.map((c) => c.id) : selectedIds);
+
+  function toggle(id) {
+    setChecked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  }
+
+  return (
+    <Dialog>
+      <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 6 }}>출력할 학생 선택</div>
+      <div style={{ fontSize: 12, color: C.inkMuted, marginBottom: 12 }}>선택한 학생의 수강료만 표와 인쇄물에 나옵니다. 인쇄물에는 "발췌본"으로 표시됩니다.</div>
+      <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+        <button onClick={() => setChecked(unique.map((c) => c.id))} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${C.border}`, background: "transparent", color: C.inkMuted, fontSize: 13 }}>전체 선택</button>
+        <button onClick={() => setChecked([])} style={{ flex: 1, padding: "8px", borderRadius: 8, border: `1px solid ${C.border}`, background: "transparent", color: C.inkMuted, fontSize: 13 }}>전체 해제</button>
+      </div>
+      <div style={{ maxHeight: 320, overflowY: "auto", border: `1px solid ${C.border}`, borderRadius: 8, marginBottom: 16 }}>
+        {unique.map((c) => (
+          <label key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", borderBottom: `1px solid ${C.border}`, fontSize: 14, cursor: "pointer" }}>
+            <input type="checkbox" checked={checked.includes(c.id)} onChange={() => toggle(c.id)} />
+            {c.name}
+          </label>
+        ))}
+        {unique.length === 0 && <div style={{ padding: 16, fontSize: 13, color: C.inkMuted }}>이 달 수강료 기록이 없습니다.</div>}
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <button onClick={() => onApply(null)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}>전체 보기</button>
+        <button onClick={() => onApply(checked)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>적용</button>
       </div>
     </Dialog>
   );
