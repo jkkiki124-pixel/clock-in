@@ -302,7 +302,7 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
   }
 
   return (
-    <Dialog>
+    <Dialog onClose={onClose}>
       <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 20 }}>{entry ? "현금출납부 항목 수정" : "현금출납부 항목 입력"}</div>
 
       <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
@@ -395,9 +395,6 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
             삭제
           </button>
         )}
-        <button onClick={onClose} style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}>
-          닫기
-        </button>
         <button onClick={handleSave} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>
           저장
         </button>

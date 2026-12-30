@@ -154,7 +154,7 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
   }
 
   return (
-    <Dialog>
+    <Dialog onClose={onClose}>
       <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 20 }}>{entry ? "가계부 항목 수정" : "가계부 항목 입력"}</div>
 
       <div style={{ marginBottom: 14 }}>
@@ -200,7 +200,6 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
         {onDelete && (
           <button onClick={onDelete} style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${C.accent}`, background: "none", color: C.accent, fontWeight: 600, fontSize: 14 }}>삭제</button>
         )}
-        <button onClick={onClose} style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}>닫기</button>
         <button onClick={handleSave} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>저장</button>
       </div>
     </Dialog>
