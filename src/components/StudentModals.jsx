@@ -1,6 +1,6 @@
 // 학생 상세 모달 + 학생 추가 모달 컴포넌트
 import { useState } from "react";
-import { C, TODAY, fmtFullDate } from "../constants.js";
+import { C, TODAY, fmtFullDate, CLASS_TIME_TYPES, timeLabel } from "../constants.js";
 import { BottomSheet, Section, InfoGrid, StudentForm } from "./ui.jsx";
 
 const BLANK_FORM = {
@@ -501,6 +501,9 @@ export function StudentModal({
                 { label: "수강 유형", value: student.type },
                 { label: "수강료", value: `${student.fee.toLocaleString()}원` },
                 { label: "수업 요일", value: student.days.join(", ") },
+                CLASS_TIME_TYPES.includes(student.classType)
+                  ? { label: "수업 시간", value: [student.classTime && `평일 ${timeLabel(student.classTime)}`, student.classTimeSat && `토요일 ${timeLabel(student.classTimeSat)}`].filter(Boolean).join(" · ") || "-" }
+                  : null,
                 student.type === "횟수제"
                   ? { label: "진행회차", value: `${currentSessionNumber ?? 0}회 / ${student.totalSessions}회` }
                   : null,
