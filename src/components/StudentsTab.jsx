@@ -1,6 +1,6 @@
 // 학생 목록 탭 — 검색 + 반별 그룹 카드 리스트 (2열 그리드)
 import { useState } from "react";
-import { C } from "../constants.js";
+import { C, CLASS_FILTERS } from "../constants.js";
 import { EmptyState } from "./ui.jsx";
 
 // ★ 유치부를 1반/2반으로 분리
@@ -12,8 +12,9 @@ export function StudentsTab({ students, onSelectStudent }) {
   const [showWithdrawn, setShowWithdrawn] = useState(false);
   const filtered = students
     .filter((s) => (showWithdrawn ? s.status === "withdrawn" : s.status !== "withdrawn"))
-    .filter((s) => s.name.includes(search) || s.grade.includes(search));
-  const visibleTypes = activeType === "전체" ? CLASS_TYPES : [activeType];
+    .filter((s) => s.name.includes(search) || s.grade.includes(search))
+    .filter((s) => activeType !== "토요일" || (s.classType !== "성인반" && s.days.includes("토")));
+  const visibleTypes = activeType === "전체" || activeType === "토요일" ? CLASS_TYPES : [activeType];
   return (
     <div>
       <div style={{ position: "relative", marginBottom: 12 }}>
@@ -27,7 +28,7 @@ export function StudentsTab({ students, onSelectStudent }) {
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, gap: 8 }}>
         <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
-          {["전체", ...CLASS_TYPES].map((ct) => {
+          {CLASS_FILTERS.map((ct) => {
             const active = activeType === ct;
             return (
               <button

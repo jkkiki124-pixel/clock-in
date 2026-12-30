@@ -1,6 +1,6 @@
 // 수강료 탭 — 1년 전체 보기 (검색·반별 분류·퇴원생 필터 포함, 학생 × 1~12월 표)
 import { useState, useRef, useLayoutEffect, Fragment } from "react";
-import { C, TODAY } from "../constants.js";
+import { C, TODAY, CLASS_FILTERS } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
 import { FeeNoticeDialog, loadTemplate, fillTemplate } from "./FeeNoticeDialog.jsx";
 
@@ -59,8 +59,9 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
   }
 
   const filtered = students
-    .filter((s) => s.name.includes(search) || s.grade.includes(search));
-  const visibleTypes = activeType === "전체" ? CLASS_TYPES : [activeType];
+    .filter((s) => s.name.includes(search) || s.grade.includes(search))
+    .filter((s) => activeType !== "토요일" || (s.classType !== "성인반" && s.days.includes("토")));
+  const visibleTypes = activeType === "전체" || activeType === "토요일" ? CLASS_TYPES : [activeType];
   const groups = visibleTypes
     .map((ct) => ({
       ct,
@@ -106,7 +107,7 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2, minWidth: 0 }}>
-            {["전체", ...CLASS_TYPES].map((ct) => {
+            {CLASS_FILTERS.map((ct) => {
               const active = activeType === ct;
               return (
                 <button
