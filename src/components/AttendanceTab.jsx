@@ -1,6 +1,6 @@
 // 출석부 탭 — 주간 그리드 뷰 + 달력 뷰 (보강 체크 지원, 요일/성인반 분류 필터, 달력 상세는 2열 그리드)
 // ★ 요일 판정은 day_config_history 이력 기반(getDaysAt)으로 계산 — 과거 요일 변경/퇴원 이후에도 그 시점 기준 정확히 표시
-import { useState, useMemo } from "react";
+import { useState, useMemo, Fragment } from "react";
 import { C, TODAY, CLASS_FILTERS, fmtDate, fmtFullDate, getWeekDates, KR_HOLIDAYS_2026 } from "../constants.js";
 import { SummaryCard, EmptyState } from "./ui.jsx";
 
@@ -187,26 +187,36 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
             })}
           </div>
 
-          {filteredStudents.map((student, idx) => (
-            <WeekRow
-              key={student.id}
-              student={student}
-              weekDates={weekDates}
-              todayStr={todayStr}
-              onToggle={toggleAttendance}
-              onSelect={onSelectStudent}
-              isLast={idx === filteredStudents.length - 1}
-              getDaysAt={getDaysAt}
-              classTime={timeOf(student)}
-            />
-          ))}
+          {filteredStudents.map((student, idx) => {
+            const t = timeOf(student) ?? null;
+            // 시간순일 때 시간이 바뀌는 지점마다 구분 줄을 넣어 같은 시간끼리 묶어서 보여준다
+            const showHeader = sortMode === "time" && (idx === 0 || (timeOf(filteredStudents[idx - 1]) ?? null) !== t);
+            return (
+              <Fragment key={student.id}>
+                {showHeader && (
+                  <div style={{ padding: "6px 12px", fontSize: 13, fontWeight: 800, color: C.accent, background: C.accentLight, borderTop: idx === 0 ? "none" : `1px solid ${C.border}`, borderBottom: `1px solid ${C.border}` }}>
+                    {t ? `${t}시` : "시간 미정"}
+                  </div>
+                )}
+                <WeekRow
+                  student={student}
+                  weekDates={weekDates}
+                  todayStr={todayStr}
+                  onToggle={toggleAttendance}
+                  onSelect={onSelectStudent}
+                  isLast={idx === filteredStudents.length - 1}
+                  getDaysAt={getDaysAt}
+                />
+              </Fragment>
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
 
-function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt, classTime }) {
+function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt }) {
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 
   return (
@@ -214,7 +224,6 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
       <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
-        {classTime && <span style={{ fontSize: 11, fontWeight: 700, color: C.accent }}>{classTime}시</span>}
         {(student.type === "횟수제" || student.type === "월정액") && (
           <div style={{ flexBasis: "100%", textAlign: "center" }}>
             {student.type === "횟수제" && (
