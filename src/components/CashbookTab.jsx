@@ -1,9 +1,14 @@
-// 가계부 탭 — 월별 수입(수강료 자동 연동)·지출(재료비 등 수기 입력) 통합 장부, 인쇄 지원
+// 현금출납부 탭 — 월별 수입(수강료 자동 연동)·지출(재료비 등 수기 입력) 통합 장부, 인쇄 지원
 import { useState } from "react";
 import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
 
 const METHODS = ["카드", "상품권", "입금", "제로페이", "현금", "기타"];
+
+// 카드·제로페이 결제이거나 비고에 현금영수증이 적힌 건 (입금 등 나머지는 제외)
+function isProofPayment(r) {
+  return r.method === "카드" || r.method === "제로페이" || (r.note || "").includes("현금영수증");
+}
 
 function pad(n) { return String(n).padStart(2, "0"); }
 function monthKey(year, month) { return `${year}-${pad(month)}`; }
@@ -17,6 +22,7 @@ function formatDateCell(dateStr, currentKey) {
 
 export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEntry, onSelectStudent }) {
   const [cursor, setCursor] = useState({ year: TODAY.getFullYear(), month: TODAY.getMonth() + 1 });
+  const [filter, setFilter] = useState("all"); // "all" | "proof"
   const [formInfo, setFormInfo] = useState(null); // null | "new" | entry 객체(수정)
   const key = monthKey(cursor.year, cursor.month);
 
@@ -55,7 +61,9 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
     .filter((e) => e.date && e.date.slice(0, 7) === key)
     .map((e) => ({ ...e, student: "", source: "manual" }));
 
-  const rows = [...paymentRows, ...manualRows].sort((a, b) => a.date.localeCompare(b.date));
+  const rows = [...paymentRows, ...manualRows]
+    .filter((r) => filter === "all" || isProofPayment(r))
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   const totalIncome = rows.filter((r) => r.type === "income").reduce((sum, r) => sum + (r.amount || 0), 0);
   const totalExpense = rows.filter((r) => r.type === "expense").reduce((sum, r) => sum + (r.amount || 0), 0);
@@ -82,11 +90,14 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
       <div className="cashbook-print-header" style={{ display: "none", marginBottom: 14 }}>
         <div style={{ fontSize: 14 }}>{cursor.year} - {pad(cursor.month)}</div>
         <div style={{ fontSize: 22, fontWeight: 700, textAlign: "center", marginTop: 4 }}>현금출납부</div>
+        {filter === "proof" && (
+          <div style={{ fontSize: 12, textAlign: "center", marginTop: 2 }}>(카드·제로페이·현금영수증 결제분)</div>
+        )}
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: C.surface, borderRadius: 12, padding: "12px 16px", border: `1px solid ${C.border}` }}>
         <button className="cashbook-no-print" onClick={() => moveMonth(-1)} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, padding: "6px 14px", color: C.inkMuted, fontSize: 18 }}>‹</button>
-        <div style={{ fontWeight: 700, fontSize: 17 }}>{cursor.year}년 {cursor.month}월 가계부</div>
+        <div style={{ fontWeight: 700, fontSize: 17 }}>{cursor.year}년 {cursor.month}월 현금출납부</div>
         <button className="cashbook-no-print" onClick={() => moveMonth(1)} style={{ background: "none", border: `1px solid ${C.border}`, borderRadius: 8, padding: "6px 14px", color: C.inkMuted, fontSize: 18 }}>›</button>
       </div>
 
@@ -105,9 +116,27 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
         </button>
       </div>
 
+      <div className="cashbook-no-print" style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+        {[{ v: "all", label: "전체" }, { v: "proof", label: "카드·제로페이·현금영수증" }].map((opt) => (
+          <button
+            key={opt.v}
+            onClick={() => setFilter(opt.v)}
+            style={{
+              padding: "8px 14px", borderRadius: 20,
+              border: "1px solid " + (filter === opt.v ? C.accent : C.border),
+              background: filter === opt.v ? C.accent : "transparent",
+              color: filter === opt.v ? "#fff" : C.inkMuted,
+              fontWeight: 600, fontSize: 13,
+            }}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
       {rows.length === 0 ? (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}` }}>
-          <EmptyState text="이 달 기록이 없습니다." />
+          <EmptyState text={filter === "all" ? "이 달 기록이 없습니다." : "이 달 해당 결제 내역이 없습니다."} />
         </div>
       ) : (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden" }}>
@@ -191,7 +220,7 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
 
   return (
     <Dialog>
-      <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 20 }}>{entry ? "가계부 항목 수정" : "가계부 항목 입력"}</div>
+      <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 20 }}>{entry ? "현금출납부 항목 수정" : "현금출납부 항목 입력"}</div>
 
       <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
         {[{ v: "expense", label: "지출" }, { v: "income", label: "수입" }].map((opt) => (
