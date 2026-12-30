@@ -3,6 +3,8 @@ import { useState } from "react";
 import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
 
+// 지출 입력 시 바로 고를 수 있는 품목 (그 외 품목은 직접 입력)
+const EXPENSE_ITEMS = ["월세", "전기세", "수도세", "국민연금", "의료보험", "현서학원비", "현도학원비"];
 const METHODS = ["카드", "상품권", "입금", "제로페이", "현금", "기타"];
 
 // 카드·제로페이 결제이거나 비고에 현금영수증이 적힌 건 (입금 등 나머지는 제외)
@@ -318,7 +320,29 @@ function EntryDialog({ entry, defaultDate, onClose, onSave, onDelete }) {
 
       <div style={{ marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: C.inkMuted, marginBottom: 6 }}>품목</div>
-        <input value={item} onChange={(e) => setItem(e.target.value)} placeholder="예: 수채화 물감, 월세, 보조요원 급여" style={inputStyle} />
+        {type === "expense" && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+            {EXPENSE_ITEMS.map((name) => {
+              const active = item === name;
+              return (
+                <button
+                  key={name}
+                  onClick={() => setItem(active ? "" : name)}
+                  style={{
+                    padding: "7px 12px", borderRadius: 8,
+                    border: "1px solid " + (active ? C.accent : C.border),
+                    background: active ? C.accent : "transparent",
+                    color: active ? "#fff" : C.inkMuted,
+                    fontWeight: 600, fontSize: 13,
+                  }}
+                >
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <input value={item} onChange={(e) => setItem(e.target.value)} placeholder="위에서 고르거나 직접 입력 (예: 수채화 물감)" style={inputStyle} />
       </div>
 
       <div style={{ marginBottom: 14 }}>
