@@ -2,7 +2,7 @@
 import { useState, useRef, useLayoutEffect, Fragment } from "react";
 import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
-import { loadTemplate, fillTemplate } from "./FeeNoticeDialog.jsx";
+import { FeeNoticeDialog, loadTemplate, fillTemplate } from "./FeeNoticeDialog.jsx";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const METHODS = ["카드", "상품권", "입금", "제로페이", "기타"];
@@ -27,6 +27,7 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
   const [modalInfo, setModalInfo] = useState(null); // { studentId, month }
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState(null);
+  const [noticeOpen, setNoticeOpen] = useState(false);
   const [activeType, setActiveType] = useState("전체");
   const barRef = useRef(null);
   const [theadTop, setTheadTop] = useState(280);
@@ -125,6 +126,12 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
             })}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+            <button
+              onClick={() => setNoticeOpen(true)}
+              style={{ padding: "6px 12px", borderRadius: 8, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 13 }}
+            >
+              💬 안내 문구
+            </button>
             <span style={{ fontSize: 13, color: C.inkMuted, fontWeight: 600 }}>총 {filtered.length}명</span>
           </div>
         </div>
@@ -222,6 +229,14 @@ export function PaymentTab({ students, setPayment, onSelectStudent }) {
             </tfoot>
           </table>
         </div>
+      )}
+
+      {noticeOpen && (
+        <FeeNoticeDialog
+          students={students}
+          monthKey={monthKey(year === TODAY.getFullYear() ? TODAY.getMonth() + 1 : 1)}
+          onClose={() => setNoticeOpen(false)}
+        />
       )}
 
       {modalInfo && (

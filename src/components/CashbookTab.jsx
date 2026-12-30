@@ -3,7 +3,6 @@ import { useState } from "react";
 import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
 import { HouseholdView } from "./HouseholdView.jsx";
-import { FeeNoticeDialog } from "./FeeNoticeDialog.jsx";
 
 // 지출 입력 시 바로 고를 수 있는 품목 (그 외 품목은 직접 입력)
 const EXPENSE_ITEMS = ["월세", "전기세", "수도세", "국민연금", "의료보험", "현서학원비", "현도학원비"];
@@ -29,7 +28,6 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
   const [filter, setFilter] = useState("all"); // "all" | "proof"
   const [selectedIds, setSelectedIds] = useState(null); // null(전체) | 선택한 학생 id 배열
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [noticeOpen, setNoticeOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [view, setView] = useState("ledger"); // "ledger" | "household"
   const [formInfo, setFormInfo] = useState(null); // null | "new" | entry 객체(수정)
@@ -181,12 +179,6 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           👥 {selectedIds === null ? "학생 선택" : `선택 ${selectedIds.length}명`}
         </button>
         <button
-          onClick={() => setNoticeOpen(true)}
-          style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}
-        >
-          💬 안내 문구
-        </button>
-        <button
           onClick={() => setView("household")}
           style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}
         >
@@ -275,10 +267,6 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           onClose={() => setPickerOpen(false)}
           onApply={(ids) => { setSelectedIds(ids); setPickerOpen(false); }}
         />
-      )}
-
-      {noticeOpen && (
-        <FeeNoticeDialog students={students} monthKey={key} onClose={() => setNoticeOpen(false)} />
       )}
 
       {formInfo && (
