@@ -73,6 +73,33 @@ export function SectionTitle({ children, color }) {
 
 const ALL_DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
+// 수업 시간(3~7시) 선택 버튼 — 선택된 시간을 다시 누르면 해제
+function TimeChips({ value, onChange }) {
+  return (
+    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      {CLASS_TIMES.map((t) => {
+        const active = value === t;
+        return (
+          <button
+            key={t}
+            type="button"
+            onClick={() => onChange(active ? null : t)}
+            style={{
+              padding: "8px 14px", borderRadius: 8,
+              border: "1px solid " + (active ? C.accent : C.border),
+              background: active ? C.accent : "transparent",
+              color: active ? "#fff" : C.inkMuted,
+              fontWeight: 600, fontSize: 14,
+            }}
+          >
+            {t}시
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function DayPicker({ selected, onChange }) {
   function toggle(day) {
     if (selected.includes(day)) {
@@ -210,28 +237,13 @@ export function StudentForm({ form, setForm, onSubmit, submitLabel }) {
         </FormField>
       )}
       {CLASS_TIME_TYPES.includes(form.classType) && (
-        <FormField label="수업 시간 (오후)">
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {CLASS_TIMES.map((t) => {
-              const active = form.classTime === t;
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setForm({ ...form, classTime: active ? null : t })}
-                  style={{
-                    padding: "8px 14px", borderRadius: 8,
-                    border: "1px solid " + (active ? C.accent : C.border),
-                    background: active ? C.accent : "transparent",
-                    color: active ? "#fff" : C.inkMuted,
-                    fontWeight: 600, fontSize: 14,
-                  }}
-                >
-                  {t}시
-                </button>
-              );
-            })}
-          </div>
+        <FormField label="평일 수업 시간 (오후)">
+          <TimeChips value={form.classTime} onChange={(classTime) => setForm({ ...form, classTime })} />
+        </FormField>
+      )}
+      {CLASS_TIME_TYPES.includes(form.classType) && form.days.includes("토") && (
+        <FormField label="토요일 수업 시간 (오후)">
+          <TimeChips value={form.classTimeSat} onChange={(classTimeSat) => setForm({ ...form, classTimeSat })} />
         </FormField>
       )}
       <FormField label="수업 요일">

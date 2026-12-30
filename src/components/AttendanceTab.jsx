@@ -104,8 +104,11 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
     .filter((s) => matchesDayFilter(s, dayFilter))
     .filter((s) => weekDates.some((d) => isActiveOnDate(s, fmtFullDate(d))));
   // 시간순: 수업 시간이 있는 학생을 빠른 순으로 먼저, 시간이 없는 학생은 뒤로 (같으면 기존 나이순 유지)
+  // 기준 요일: 토요일 버튼을 눌렀거나 오늘이 토요일이면 토요일 시간, 아니면 평일 시간
+  const useSat = dayFilter === "토요일" || (dayFilter === "전체" && TODAY.getDay() === 6);
+  const timeOf = (s) => (useSat ? s.classTimeSat : s.classTime);
   if (sortMode === "time") {
-    filteredStudents.sort((a, b) => (a.classTime ?? 99) - (b.classTime ?? 99));
+    filteredStudents.sort((a, b) => (timeOf(a) ?? 99) - (timeOf(b) ?? 99));
   }
 
   return (
@@ -194,6 +197,7 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
               onSelect={onSelectStudent}
               isLast={idx === filteredStudents.length - 1}
               getDaysAt={getDaysAt}
+              classTime={timeOf(student)}
             />
           ))}
         </div>
@@ -202,7 +206,7 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
   );
 }
 
-function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt }) {
+function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt, classTime }) {
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 
   return (
@@ -210,7 +214,7 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
       <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
-        {student.classTime && <span style={{ fontSize: 11, fontWeight: 700, color: C.accent }}>{student.classTime}시</span>}
+        {classTime && <span style={{ fontSize: 11, fontWeight: 700, color: C.accent }}>{classTime}시</span>}
         {(student.type === "횟수제" || student.type === "월정액") && (
           <div style={{ flexBasis: "100%", textAlign: "center" }}>
             {student.type === "횟수제" && (

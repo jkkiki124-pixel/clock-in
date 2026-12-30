@@ -7,7 +7,7 @@ const BLANK_FORM = {
   name: "", grade: "", phone: "", parentPhone: "",
   registeredAt: fmtFullDate(TODAY),
   type: "월정액", fee: 150000, totalSessions: 10,
-  days: [], memo: "", classType: "초등부", classTime: null, status: "active",
+  days: [], memo: "", classType: "초등부", classTime: null, classTimeSat: null, status: "active",
 };
 
 function sameDays(a, b) {
