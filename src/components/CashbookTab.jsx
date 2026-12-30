@@ -416,7 +416,7 @@ function StudentPickerDialog({ candidates, selectedIds, onClose, onApply }) {
   }
 
   return (
-    <Dialog>
+    <Dialog onClose={onClose}>
       <div style={{ fontWeight: 700, fontSize: 17, marginBottom: 6 }}>출력할 학생 선택</div>
       <div style={{ fontSize: 12, color: C.inkMuted, marginBottom: 12 }}>선택한 학생의 수강료만 표와 인쇄물에 나옵니다. 인쇄물에는 "발췌본"으로 표시됩니다.</div>
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
@@ -433,8 +433,7 @@ function StudentPickerDialog({ candidates, selectedIds, onClose, onApply }) {
         {unique.length === 0 && <div style={{ padding: 16, fontSize: 13, color: C.inkMuted }}>이 달 수강료 기록이 없습니다.</div>}
       </div>
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={() => onApply(null)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}>전체 보기</button>
-        <button onClick={() => onApply(checked)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>적용</button>
+        <button onClick={() => onApply(unique.every((c) => checked.includes(c.id)) ? null : checked)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>적용</button>
       </div>
     </Dialog>
   );
