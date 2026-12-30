@@ -151,7 +151,7 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
         </div>
       ) : (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "100px repeat(7, 1fr)", borderBottom: `2px solid ${C.border}`, background: C.bg }}>
+          <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: `2px solid ${C.border}`, background: C.bg }}>
             <div style={{ padding: "10px 8px", fontSize: 13, color: C.inkMuted, fontWeight: 600 }}>학생</div>
             {weekDates.map((d, i) => {
               const isToday = fmtFullDate(d) === todayStr;
@@ -189,10 +189,10 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "100px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
-      <div onClick={() => onSelect(student)} style={{ padding: "8px", cursor: "pointer", display: "flex", flexDirection: "column", justifyContent: "center", gap: 3, borderRight: `1px solid ${C.border}` }}>
-        <div style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</div>
-        <div style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</div>
+    <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
+      <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
+        <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
+        <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
         {student.type === "횟수제" && (
           <div style={{ fontSize: 12, fontWeight: 700, color: C.green, background: C.greenLight, borderRadius: 4, padding: "1px 4px", display: "inline-block" }}>
             {student.totalSessions}회
@@ -208,7 +208,7 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
         const dayName = DAY_NAMES[i];
 
         if (!isActiveOnDate(student, dateStr)) {
-          return <div key={i} style={{ borderLeft: `1px solid ${C.border}`, minHeight: 56 }} />;
+          return <div key={i} style={{ borderLeft: `1px solid ${C.border}`, minHeight: 44 }} />;
         }
 
         const daysAtDate = getDaysAt ? getDaysAt(student, dateStr) : student.days;
@@ -226,7 +226,7 @@ function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, get
               borderLeft: `1px solid ${C.border}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
               background: isToday && !isChecked && !isMakeup ? "#fffaf9" : isChecked ? C.greenLight : isMakeup ? C.yellowLight : isScheduled ? "#fafafa" : "transparent",
               cursor: "pointer",
-              minHeight: 56, transition: "background 0.1s",
+              minHeight: 44, transition: "background 0.1s",
             }}
             onClick={() => onToggle(student.id, dateStr, !isScheduled)}
           >
