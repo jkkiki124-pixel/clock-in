@@ -107,6 +107,14 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
   const useSat = dayFilter === "토요일" || (dayFilter === "전체" && TODAY.getDay() === 6);
   const timeOf = (s) => (useSat ? s.classTimeSat : s.classTime);
   filteredStudents.sort((a, b) => (timeOf(a) ?? 99) - (timeOf(b) ?? 99));
+  // 같은 시간 학생끼리 묶어서, 시간 칸을 한 번만 보여준다
+  const timeGroups = [];
+  filteredStudents.forEach((st) => {
+    const t = timeOf(st) ?? null;
+    const last = timeGroups[timeGroups.length - 1];
+    if (last && last.time === t) last.list.push(st);
+    else timeGroups.push({ time: t, list: [st] });
+  });
 
   return (
     <div>
@@ -169,18 +177,26 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
             })}
           </div>
 
-          {filteredStudents.map((student, idx) => (
-            <WeekRow
-              key={student.id}
-              student={student}
-              weekDates={weekDates}
-              todayStr={todayStr}
-              onToggle={toggleAttendance}
-              onSelect={onSelectStudent}
-              isLast={idx === filteredStudents.length - 1}
-              getDaysAt={getDaysAt}
-              classTime={timeOf(student)}
-            />
+          {timeGroups.map((g, gi) => (
+            <div key={gi} style={{ display: "flex", borderBottom: gi === timeGroups.length - 1 ? "none" : `1px solid ${C.border}` }}>
+              <div style={{ width: 44, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: C.accent, borderRight: `1px solid ${C.border}` }}>
+                {g.time ? timeLabel(g.time) : ""}
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                {g.list.map((student, idx) => (
+                  <WeekRow
+                    key={student.id}
+                    student={student}
+                    weekDates={weekDates}
+                    todayStr={todayStr}
+                    onToggle={toggleAttendance}
+                    onSelect={onSelectStudent}
+                    isLast={idx === g.list.length - 1}
+                    getDaysAt={getDaysAt}
+                  />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       )}
@@ -188,14 +204,11 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
   );
 }
 
-function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt, classTime }) {
+function WeekRow({ student, weekDates, todayStr, onToggle, onSelect, isLast, getDaysAt }) {
   const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "44px 120px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: C.accent, borderRight: `1px solid ${C.border}` }}>
-        {classTime ? timeLabel(classTime) : ""}
-      </div>
+    <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: isLast ? "none" : `1px solid ${C.border}`, background: C.surface }}>
       <div onClick={() => onSelect(student)} style={{ padding: "6px 8px", cursor: "pointer", display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", alignContent: "center", columnGap: 5, rowGap: 2, borderRight: `1px solid ${C.border}` }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{student.name}</span>
         <span style={{ fontSize: 12, color: C.inkMuted }}>{student.grade}</span>
