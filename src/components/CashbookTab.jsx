@@ -192,10 +192,6 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
         ))}
       </div>
 
-      {rows.length > 0 && (
-        <SummaryTable rows={rows} totalIncome={totalIncome} totalExpense={totalExpense} />
-      )}
-
       {rows.length === 0 ? (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}` }}>
           <EmptyState text={filter === "all" ? "이 달 기록이 없습니다." : "이 달 해당 결제 내역이 없습니다."} />
@@ -246,6 +242,10 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
             </tfoot>
           </table>
         </div>
+      )}
+
+      {rows.length > 0 && (
+        <SummaryTable rows={rows} totalIncome={totalIncome} totalExpense={totalExpense} />
       )}
 
       {pickerOpen && (
@@ -436,7 +436,7 @@ function SummaryTable({ rows, totalIncome, totalExpense }) {
   );
 
   return (
-    <div className="cashbook-no-print" style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden", marginBottom: 10 }}>
+    <div className="cashbook-no-print" style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden", marginTop: 10 }}>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
