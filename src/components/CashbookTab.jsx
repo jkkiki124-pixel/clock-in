@@ -79,8 +79,8 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
     if (selectedIds !== null) notes.push(`(발췌본 — 선택한 학생 ${selectedIds.length}명, 전체 장부 아님)`);
     if (filter === "proof") notes.push("(카드·제로페이·현금영수증 결제분)");
     const head = ["일 자", "품 목", "수강생", "수 입", "지 출", "비 고"];
-    const body = rows.map((r) => [
-      formatDateCell(r.date, key), r.item, r.student,
+    const body = rows.map((r, i) => [
+      i > 0 && rows[i - 1].date === r.date ? "" : formatDateCell(r.date, key), r.item, r.student,
       r.type === "income" ? r.amount.toLocaleString() : "",
       r.type === "expense" ? r.amount.toLocaleString() : "",
       [r.method, r.note].filter(Boolean).join(" · "),
@@ -210,7 +210,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.map((r, i) => (
                 <tr
                   key={r.id}
                   onClick={() => {
@@ -223,7 +223,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
                   }}
                   style={{ borderBottom: `1px solid ${C.border}`, cursor: "pointer" }}
                 >
-                  <td style={{ padding: "8px 10px", textAlign: "center", fontSize: 13 }}>{formatDateCell(r.date, key)}</td>
+                  <td style={{ padding: "8px 10px", textAlign: "center", fontSize: 13 }}>{i > 0 && rows[i - 1].date === r.date ? "" : formatDateCell(r.date, key)}</td>
                   <td style={{ padding: "8px 10px", fontSize: 13, textAlign: "center" }}>{r.item}</td>
                   <td style={{ padding: "8px 10px", fontSize: 13, color: C.inkMuted, textAlign: "center" }}>{r.student}</td>
                   <td style={{ padding: "8px 28px 8px 10px", fontSize: 13, color: C.green, fontWeight: 700, textAlign: "right", background: "rgba(46,125,50,0.07)" }}>{r.type === "income" ? r.amount.toLocaleString() : ""}</td>
