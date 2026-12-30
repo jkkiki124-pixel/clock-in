@@ -406,7 +406,7 @@ function StudentPickerDialog({ candidates, selectedIds, onClose, onApply }) {
   );
 }
 
-// 월 요약 표 — 수입(결제방법별)·지출(품목별)·순이익을 한눈에 보는 화면 전용 표
+// 월 요약 — 수입(결제방법별)과 지출(품목별)을 좌우로 나란히 보여주는 화면 전용 표
 function SummaryTable({ rows, totalIncome, totalExpense }) {
   function group(type, keyOf) {
     const map = new Map();
@@ -419,51 +419,57 @@ function SummaryTable({ rows, totalIncome, totalExpense }) {
     });
     return [...map.values()].sort((a, b) => b.sum - a.sum);
   }
-  const incomeGroups = group("income", (r) => r.method);
-  const expenseGroups = group("expense", (r) => r.item);
-  const incomeCount = incomeGroups.reduce((n, g) => n + g.count, 0);
-  const expenseCount = expenseGroups.reduce((n, g) => n + g.count, 0);
   const net = totalIncome - totalExpense;
 
-  const th = { padding: "8px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center", background: C.bg };
-  const cellBase = { padding: "7px 10px", fontSize: 13, borderTop: `1px solid ${C.border}` };
-  const subRow = (g, tint) => (
-    <tr key={g.name}>
-      <td style={{ ...cellBase, paddingLeft: 24, color: C.inkMuted }}>└ {g.name}</td>
-      <td style={{ ...cellBase, textAlign: "right", color: C.inkMuted }}>{g.count}건</td>
-      <td style={{ ...cellBase, textAlign: "right", color: tint }}>{g.sum.toLocaleString()}</td>
-    </tr>
-  );
+  const box = { background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden" };
+  const cell = { padding: "8px 12px", fontSize: 13, borderTop: `1px solid ${C.border}` };
+
+  function Side({ title, tint, color, groups, total, emptyText }) {
+    const count = groups.reduce((n, g) => n + g.count, 0);
+    return (
+      <div style={box}>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ background: tint }}>
+              <th style={{ padding: "9px 12px", fontSize: 13, textAlign: "left", color }}>{title}</th>
+              <th style={{ padding: "9px 12px", fontSize: 12, textAlign: "right", color: C.inkMuted, width: 56 }}>건수</th>
+              <th style={{ padding: "9px 12px", fontSize: 12, textAlign: "right", color: C.inkMuted, width: 100 }}>금액(원)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((g) => (
+              <tr key={g.name}>
+                <td style={cell}>{g.name}</td>
+                <td style={{ ...cell, textAlign: "right", color: C.inkMuted }}>{g.count}건</td>
+                <td style={{ ...cell, textAlign: "right", color }}>{g.sum.toLocaleString()}</td>
+              </tr>
+            ))}
+            {groups.length === 0 && (
+              <tr><td style={{ ...cell, color: C.inkMuted }} colSpan={3}>{emptyText}</td></tr>
+            )}
+          </tbody>
+          <tfoot>
+            <tr style={{ background: tint }}>
+              <td style={{ ...cell, fontWeight: 700, borderTop: `2px solid ${C.border}` }}>합계</td>
+              <td style={{ ...cell, textAlign: "right", fontWeight: 700, borderTop: `2px solid ${C.border}` }}>{count}건</td>
+              <td style={{ ...cell, textAlign: "right", fontWeight: 700, color, borderTop: `2px solid ${C.border}` }}>{total.toLocaleString()}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    );
+  }
 
   return (
-    <div className="cashbook-no-print" style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden", marginTop: 10 }}>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th style={{ ...th, textAlign: "left" }}>월 요약</th>
-            <th style={{ ...th, width: 70 }}>건수</th>
-            <th style={{ ...th, width: 130 }}>금액(원)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style={{ background: "rgba(46,125,50,0.07)" }}>
-            <td style={{ ...cellBase, fontWeight: 700 }}>수입 합계</td>
-            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700 }}>{incomeCount}건</td>
-            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700, color: C.green }}>{totalIncome.toLocaleString()}</td>
-          </tr>
-          {incomeGroups.map((g) => subRow(g, C.green))}
-          <tr style={{ background: "rgba(200,60,20,0.07)" }}>
-            <td style={{ ...cellBase, fontWeight: 700 }}>지출 합계</td>
-            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700 }}>{expenseCount}건</td>
-            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700, color: C.accent }}>{totalExpense.toLocaleString()}</td>
-          </tr>
-          {expenseGroups.map((g) => subRow(g, C.accent))}
-          <tr style={{ background: C.bg }}>
-            <td style={{ ...cellBase, fontWeight: 700, borderTop: `2px solid ${C.border}` }} colSpan={2}>순이익 (수입 − 지출)</td>
-            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700, borderTop: `2px solid ${C.border}`, color: net < 0 ? C.accent : C.green }}>{net.toLocaleString()}</td>
-          </tr>
-        </tbody>
-      </table>
+    <div className="cashbook-no-print" style={{ marginTop: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 10, alignItems: "start" }}>
+        <Side title="수입" tint="rgba(46,125,50,0.07)" color={C.green} groups={group("income", (r) => r.method)} total={totalIncome} emptyText="수입 없음" />
+        <Side title="지출" tint="rgba(200,60,20,0.07)" color={C.accent} groups={group("expense", (r) => r.item)} total={totalExpense} emptyText="지출 없음" />
+      </div>
+      <div style={{ ...box, marginTop: 10, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", background: C.bg }}>
+        <span style={{ fontWeight: 700, fontSize: 14 }}>순이익 (수입 − 지출)</span>
+        <span style={{ fontWeight: 700, fontSize: 16, color: net < 0 ? C.accent : C.green }}>{net.toLocaleString()}원</span>
+      </div>
     </div>
   );
 }
