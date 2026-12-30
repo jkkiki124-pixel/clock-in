@@ -4,7 +4,7 @@ import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
 import { useHousehold } from "../hooks/useHousehold.js";
 
-const CATEGORIES = ["주유", "식대", "쇼핑", "기타"];
+const CATEGORIES = ["주유", "식대", "쇼핑", "통신비", "병원비", "기타"];
 
 function pad(n) { return String(n).padStart(2, "0"); }
 
