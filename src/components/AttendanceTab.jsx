@@ -172,7 +172,7 @@ function WeekView({ students, weekDates, weekOffset, setWeekOffset, toggleAttend
       ) : (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden" }}>
           <div style={{ display: "grid", gridTemplateColumns: "120px repeat(7, 1fr)", borderBottom: `2px solid ${C.border}`, background: C.bg }}>
-            <div style={{ padding: "10px 8px", fontSize: 13, color: C.inkMuted, fontWeight: 600 }}>학생</div>
+            <div style={{ padding: "10px 8px", fontSize: 13, color: C.inkMuted, fontWeight: 600, textAlign: "center" }}>학생</div>
             {weekDates.map((d, i) => {
               const isToday = fmtFullDate(d) === todayStr;
              const isSun = i === 6;
