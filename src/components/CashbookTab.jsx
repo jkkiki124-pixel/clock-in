@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { C, TODAY } from "../constants.js";
 import { Dialog, EmptyState } from "./ui.jsx";
+import { HouseholdView } from "./HouseholdView.jsx";
 
 // 지출 입력 시 바로 고를 수 있는 품목 (그 외 품목은 직접 입력)
 const EXPENSE_ITEMS = ["월세", "전기세", "수도세", "국민연금", "의료보험", "현서학원비", "현도학원비"];
@@ -28,6 +29,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
   const [selectedIds, setSelectedIds] = useState(null); // null(전체) | 선택한 학생 id 배열
   const [pickerOpen, setPickerOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState("ledger"); // "ledger" | "household"
   const [formInfo, setFormInfo] = useState(null); // null | "new" | entry 객체(수정)
   const key = monthKey(cursor.year, cursor.month);
 
@@ -112,6 +114,8 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
     }
   }
 
+  if (view === "household") return <HouseholdView onBack={() => setView("ledger")} />;
+
   return (
     <div className="cashbook-print-area">
       <style>{`
@@ -173,6 +177,12 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${selectedIds === null ? C.border : C.accent}`, background: selectedIds === null ? C.surface : C.accent, color: selectedIds === null ? C.inkMuted : "#fff", fontWeight: 600, fontSize: 14 }}
         >
           👥 {selectedIds === null ? "학생 선택" : `선택 ${selectedIds.length}명`}
+        </button>
+        <button
+          onClick={() => setView("household")}
+          style={{ padding: "10px 16px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.inkMuted, fontWeight: 600, fontSize: 14 }}
+        >
+          📒 가계부
         </button>
       </div>
 
