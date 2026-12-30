@@ -224,20 +224,20 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
                   style={{ borderBottom: `1px solid ${C.border}`, cursor: "pointer" }}
                 >
                   <td style={{ padding: "8px 10px", textAlign: "center", fontSize: 13 }}>{formatDateCell(r.date, key)}</td>
-                  <td style={{ padding: "8px 10px", fontSize: 13 }}>{r.item}</td>
-                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.inkMuted }}>{r.student}</td>
-                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.green, fontWeight: 700, textAlign: "right", background: "rgba(46,125,50,0.07)" }}>{r.type === "income" ? r.amount.toLocaleString() : ""}</td>
-                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.accent, fontWeight: 700, textAlign: "right", background: "rgba(200,60,20,0.07)" }}>{r.type === "expense" ? r.amount.toLocaleString() : ""}</td>
-                  <td style={{ padding: "8px 10px", fontSize: 12, color: C.inkMuted }}>{[r.method, r.note].filter(Boolean).join(" · ")}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 13, textAlign: "center" }}>{r.item}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.inkMuted, textAlign: "center" }}>{r.student}</td>
+                  <td style={{ padding: "8px 28px 8px 10px", fontSize: 13, color: C.green, fontWeight: 700, textAlign: "right", background: "rgba(46,125,50,0.07)" }}>{r.type === "income" ? r.amount.toLocaleString() : ""}</td>
+                  <td style={{ padding: "8px 28px 8px 10px", fontSize: 13, color: C.accent, fontWeight: 700, textAlign: "right", background: "rgba(200,60,20,0.07)" }}>{r.type === "expense" ? r.amount.toLocaleString() : ""}</td>
+                  <td style={{ padding: "8px 10px 8px 22px", fontSize: 12, color: C.inkMuted }}>{[r.method, r.note].filter(Boolean).join(" · ")}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr style={{ background: C.bg, borderTop: `2px solid ${C.border}` }}>
                 <td colSpan={3} style={{ padding: "10px 10px", fontSize: 13, fontWeight: 700, textAlign: "right" }}>합계</td>
-                <td style={{ padding: "10px 10px", fontSize: 13, fontWeight: 700, color: C.green, textAlign: "right" }}>{totalIncome.toLocaleString()}</td>
-                <td style={{ padding: "10px 10px", fontSize: 13, fontWeight: 700, color: C.accent, textAlign: "right" }}>{totalExpense.toLocaleString()}</td>
-                <td style={{ padding: "10px 10px", fontSize: 12, fontWeight: 700 }}>순이익 {(totalIncome - totalExpense).toLocaleString()}</td>
+                <td style={{ padding: "10px 28px 10px 10px", fontSize: 13, fontWeight: 700, color: C.green, textAlign: "right" }}>{totalIncome.toLocaleString()}</td>
+                <td style={{ padding: "10px 28px 10px 10px", fontSize: 13, fontWeight: 700, color: C.accent, textAlign: "right" }}>{totalExpense.toLocaleString()}</td>
+                <td style={{ padding: "10px 10px 10px 22px", fontSize: 12, fontWeight: 700 }}>순이익 {(totalIncome - totalExpense).toLocaleString()}</td>
               </tr>
             </tfoot>
           </table>
