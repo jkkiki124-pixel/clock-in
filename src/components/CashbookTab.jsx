@@ -113,6 +113,7 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
   return (
     <div className="cashbook-print-area">
       <style>{`
+        .cashbook-table td + td, .cashbook-table th + th { border-left: 1px solid ${C.border}; }
         @media print {
           body * { visibility: hidden; }
           .cashbook-print-area, .cashbook-print-area * { visibility: visible; }
@@ -191,6 +192,10 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
         ))}
       </div>
 
+      {rows.length > 0 && (
+        <SummaryTable rows={rows} totalIncome={totalIncome} totalExpense={totalExpense} />
+      )}
+
       {rows.length === 0 ? (
         <div style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}` }}>
           <EmptyState text={filter === "all" ? "이 달 기록이 없습니다." : "이 달 해당 결제 내역이 없습니다."} />
@@ -200,12 +205,12 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
           <table className="cashbook-table" style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
               <tr style={{ background: C.bg, borderBottom: `2px solid ${C.border}` }}>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, width: 48, textAlign: "center" }}>일 자</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>품 목</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>수강생</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>수 입</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>지 출</th>
-                <th style={{ padding: "10px 4px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>비 고</th>
+                <th style={{ padding: "10px 10px", fontSize: 12, color: C.inkMuted, width: 48, textAlign: "center" }}>일 자</th>
+                <th style={{ padding: "10px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>품 목</th>
+                <th style={{ padding: "10px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>수강생</th>
+                <th style={{ padding: "10px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>수 입</th>
+                <th style={{ padding: "10px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>지 출</th>
+                <th style={{ padding: "10px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center" }}>비 고</th>
               </tr>
             </thead>
             <tbody>
@@ -222,21 +227,21 @@ export function CashbookTab({ students, entries, addEntry, updateEntry, deleteEn
                   }}
                   style={{ borderBottom: `1px solid ${C.border}`, cursor: "pointer" }}
                 >
-                  <td style={{ padding: "8px 4px", textAlign: "center", fontSize: 13 }}>{formatDateCell(r.date, key)}</td>
-                  <td style={{ padding: "8px 4px", fontSize: 13 }}>{r.item}</td>
-                  <td style={{ padding: "8px 4px", fontSize: 13, color: C.inkMuted }}>{r.student}</td>
-                  <td style={{ padding: "8px 4px", fontSize: 13, color: C.green, textAlign: "right" }}>{r.type === "income" ? r.amount.toLocaleString() : ""}</td>
-                  <td style={{ padding: "8px 4px", fontSize: 13, color: C.accent, textAlign: "right" }}>{r.type === "expense" ? r.amount.toLocaleString() : ""}</td>
-                  <td style={{ padding: "8px 4px", fontSize: 12, color: C.inkMuted }}>{[r.method, r.note].filter(Boolean).join(" · ")}</td>
+                  <td style={{ padding: "8px 10px", textAlign: "center", fontSize: 13 }}>{formatDateCell(r.date, key)}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 13 }}>{r.item}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.inkMuted }}>{r.student}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.green, fontWeight: 700, textAlign: "right", background: "rgba(46,125,50,0.07)" }}>{r.type === "income" ? r.amount.toLocaleString() : ""}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 13, color: C.accent, fontWeight: 700, textAlign: "right", background: "rgba(200,60,20,0.07)" }}>{r.type === "expense" ? r.amount.toLocaleString() : ""}</td>
+                  <td style={{ padding: "8px 10px", fontSize: 12, color: C.inkMuted }}>{[r.method, r.note].filter(Boolean).join(" · ")}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr style={{ background: C.bg, borderTop: `2px solid ${C.border}` }}>
-                <td colSpan={3} style={{ padding: "10px 4px", fontSize: 13, fontWeight: 700, textAlign: "right" }}>합계</td>
-                <td style={{ padding: "10px 4px", fontSize: 13, fontWeight: 700, color: C.green, textAlign: "right" }}>{totalIncome.toLocaleString()}</td>
-                <td style={{ padding: "10px 4px", fontSize: 13, fontWeight: 700, color: C.accent, textAlign: "right" }}>{totalExpense.toLocaleString()}</td>
-                <td style={{ padding: "10px 4px", fontSize: 12, fontWeight: 700 }}>순이익 {(totalIncome - totalExpense).toLocaleString()}</td>
+                <td colSpan={3} style={{ padding: "10px 10px", fontSize: 13, fontWeight: 700, textAlign: "right" }}>합계</td>
+                <td style={{ padding: "10px 10px", fontSize: 13, fontWeight: 700, color: C.green, textAlign: "right" }}>{totalIncome.toLocaleString()}</td>
+                <td style={{ padding: "10px 10px", fontSize: 13, fontWeight: 700, color: C.accent, textAlign: "right" }}>{totalExpense.toLocaleString()}</td>
+                <td style={{ padding: "10px 10px", fontSize: 12, fontWeight: 700 }}>순이익 {(totalIncome - totalExpense).toLocaleString()}</td>
               </tr>
             </tfoot>
           </table>
@@ -398,5 +403,67 @@ function StudentPickerDialog({ candidates, selectedIds, onClose, onApply }) {
         <button onClick={() => onApply(checked)} style={{ flex: 1, padding: "12px", borderRadius: 10, border: "none", background: C.accent, color: "#fff", fontWeight: 700, fontSize: 14 }}>적용</button>
       </div>
     </Dialog>
+  );
+}
+
+// 월 요약 표 — 수입(결제방법별)·지출(품목별)·순이익을 한눈에 보는 화면 전용 표
+function SummaryTable({ rows, totalIncome, totalExpense }) {
+  function group(type, keyOf) {
+    const map = new Map();
+    rows.filter((r) => r.type === type).forEach((r) => {
+      const k = keyOf(r) || "미지정";
+      const cur = map.get(k) || { name: k, count: 0, sum: 0 };
+      cur.count += 1;
+      cur.sum += r.amount || 0;
+      map.set(k, cur);
+    });
+    return [...map.values()].sort((a, b) => b.sum - a.sum);
+  }
+  const incomeGroups = group("income", (r) => r.method);
+  const expenseGroups = group("expense", (r) => r.item);
+  const incomeCount = incomeGroups.reduce((n, g) => n + g.count, 0);
+  const expenseCount = expenseGroups.reduce((n, g) => n + g.count, 0);
+  const net = totalIncome - totalExpense;
+
+  const th = { padding: "8px 10px", fontSize: 12, color: C.inkMuted, textAlign: "center", background: C.bg };
+  const cellBase = { padding: "7px 10px", fontSize: 13, borderTop: `1px solid ${C.border}` };
+  const subRow = (g, tint) => (
+    <tr key={g.name}>
+      <td style={{ ...cellBase, paddingLeft: 24, color: C.inkMuted }}>└ {g.name}</td>
+      <td style={{ ...cellBase, textAlign: "right", color: C.inkMuted }}>{g.count}건</td>
+      <td style={{ ...cellBase, textAlign: "right", color: tint }}>{g.sum.toLocaleString()}</td>
+    </tr>
+  );
+
+  return (
+    <div className="cashbook-no-print" style={{ background: C.surface, borderRadius: 12, border: `1px solid ${C.border}`, overflow: "hidden", marginBottom: 10 }}>
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th style={{ ...th, textAlign: "left" }}>월 요약</th>
+            <th style={{ ...th, width: 70 }}>건수</th>
+            <th style={{ ...th, width: 130 }}>금액(원)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style={{ background: "rgba(46,125,50,0.07)" }}>
+            <td style={{ ...cellBase, fontWeight: 700 }}>수입 합계</td>
+            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700 }}>{incomeCount}건</td>
+            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700, color: C.green }}>{totalIncome.toLocaleString()}</td>
+          </tr>
+          {incomeGroups.map((g) => subRow(g, C.green))}
+          <tr style={{ background: "rgba(200,60,20,0.07)" }}>
+            <td style={{ ...cellBase, fontWeight: 700 }}>지출 합계</td>
+            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700 }}>{expenseCount}건</td>
+            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700, color: C.accent }}>{totalExpense.toLocaleString()}</td>
+          </tr>
+          {expenseGroups.map((g) => subRow(g, C.accent))}
+          <tr style={{ background: C.bg }}>
+            <td style={{ ...cellBase, fontWeight: 700, borderTop: `2px solid ${C.border}` }} colSpan={2}>순이익 (수입 − 지출)</td>
+            <td style={{ ...cellBase, textAlign: "right", fontWeight: 700, borderTop: `2px solid ${C.border}`, color: net < 0 ? C.accent : C.green }}>{net.toLocaleString()}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   );
 }
